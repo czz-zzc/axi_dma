@@ -1,0 +1,30 @@
+top_module: dma_csr
+
+# Global Define files (optional)  
+define_files: 
+#  - ./rtl/global_define.vh
+
+# Module definitions
+rtl_path:
+  - ../src/dma_reg.v
+  - ../src/apb2reg_if.v
+
+instances:
+  - module: apb2reg_if
+    name: u_apb2reg_if
+  - module: dma_reg
+    name: u_dma_reg
+
+
+# inter-module connections
+connections:
+  u_apb2reg_if.pclk     : clk
+  u_apb2reg_if.presetn  : rst_n
+
+
+# bundle connections
+bundle_con:
+
+# top-level output additions
+top_add:
+  

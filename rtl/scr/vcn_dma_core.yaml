@@ -1,0 +1,75 @@
+top_module: dma_core
+
+# Global Define files (optional)  
+define_files: 
+#  - ./rtl/global_define.vh
+
+# Module definitions
+rtl_path:
+  - ../src/dma_fsm.v
+  - ../src/dma_slice.v
+  - ../src/dma_axi2fifo.v
+
+instances:
+  - module: dma_fsm
+    name: u_dma_fsm
+    parameters:
+      DMA_ADDR_WIDTH: 32
+      DMA_DATA_WIDTH: 64
+  - module: dma_slice
+    name: u_dma_rd_slice
+    parameters:
+      DMA_ADDR_WIDTH: 32
+      DMA_DATA_WIDTH: 64
+  - module: dma_slice
+    name: u_dma_tx_slice
+    parameters:
+      DMA_ADDR_WIDTH: 32
+      DMA_DATA_WIDTH: 64
+  - module: dma_axi2fifo
+    name: u_dma_axi2fifo
+    parameters:
+      DMA_ADDR_WIDTH: 32
+      DMA_DATA_WIDTH: 64
+      AXI_ID_WIDTH:   8
+      RD_ADDR_BUFF_DEPTH: 8
+      WR_ADDR_BUFF_DEPTH: 8
+      DATA_BUFF_DEPTH: 32
+
+
+# inter-module connections
+connections:
+  #u_dma_tx_slice con
+  u_dma_rd_slice.dma_axi_req_valid  : dma_axi_rd_req_valid
+  u_dma_rd_slice.dma_axi_req_addr   : dma_axi_rd_req_addr
+  u_dma_rd_slice.dma_axi_req_strb   : dma_axi_rd_req_strb
+  u_dma_rd_slice.dma_axi_req_size   : dma_axi_rd_req_size
+  u_dma_rd_slice.dma_axi_req_alen   : dma_axi_rd_req_alen
+  u_dma_rd_slice.dma_axi_resp_ready : dma_axi_rd_resp_ready
+  u_dma_rd_slice.dma_length         : dma_rd_length
+  u_dma_rd_slice.dma_addr           : dma_rd_start_addr
+  u_dma_rd_slice.dma_slice_valid    : dma_rd_slice_valid
+  u_dma_rd_slice.dma_slice_done     : dma_rd_slice_done
+  #u_dma_tx_slice con
+  u_dma_tx_slice.dma_axi_req_valid  : dma_axi_wr_req_valid
+  u_dma_tx_slice.dma_axi_req_addr   : dma_axi_wr_req_addr
+  u_dma_tx_slice.dma_axi_req_strb   : dma_axi_wr_req_strb
+  u_dma_tx_slice.dma_axi_req_size   : dma_axi_wr_req_size
+  u_dma_tx_slice.dma_axi_req_alen   : dma_axi_wr_req_alen
+  u_dma_tx_slice.dma_axi_resp_ready : dma_axi_wr_resp_ready
+  u_dma_tx_slice.dma_length         : dma_tx_length
+  u_dma_tx_slice.dma_addr           : dma_tx_start_addr
+  u_dma_tx_slice.dma_slice_valid    : dma_tx_slice_valid
+  u_dma_tx_slice.dma_slice_done     : dma_tx_slice_done
+  #u_dma_axi2fifo
+  u_dma_axi2fifo.axi_pending        : dma_axi_pending
+  u_dma_axi2fifo.dma_axi_err_clr    : csr_dma_err_clr
+
+# bundle connections
+bundle_con:
+
+
+# top-level output additions
+top_add:
+
+  

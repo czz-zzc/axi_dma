@@ -1,0 +1,30 @@
+//注意事项
+//1.读写地址/gap间隔的最后3bit必须为0
+//2.rtl自带配置检查，若配置错误dma不启动，且上报错误中段，需清中断后再使用
+
+// dma 配置伪代码
+apb_write(12'hc,1000);   		//single length 
+apb_write(12'h10,1000*4);		//tatol length = single length * jump num
+apb_write(12'h14,'h10000);		//src addr
+apb_write(12'h18,'h80000);		//dst addr
+apb_write(12'h1c,(4<<16) | 1);	//jump num
+apb_write(12'h20,'h1000);		//src jump gap
+apb_write(12'h24, 0);			//dst jump gap
+
+// dma启动
+apb_write(12'h4, 0);//clr last dma
+apb_write(12'h4, 1);//start
+wait_int();                 //等中断
+执行中断函数。
+
+//中断函数
+void DMA_IRQHandler{
+    rdata = apb_read(12'h2c);
+    if((rdata & 0x02)==1){
+        printf("dma error");
+        apb_write(12'h30,1); //clr dma err int.
+    }else if((rdata & 0x01) == 1){
+        printf("dma done");
+        apb_write(12'h4, 0); //clr dma done int
+    }
+}
